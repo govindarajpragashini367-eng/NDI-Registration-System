@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NDI Registration System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar-w: 480px;
+    }
+
+    body {
+      background: #e9f2ff;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      gap: 20px;
+      align-items: start;
+      padding: 20px 0;
+    }
+
+    .header-bar {
+      background: #003d80;
+      height: 50px;
+      display: flex;
+    }
+
+    .brand-bar {
+      background: #0d6efd;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+    }
+
+    .brand-bar h5 {
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .main-panel {
+      min-height: 60vh;
+    }
+
+    .search-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .compact-opts .input-group-text {
+      min-width: 64px;
+    }
+
+    .table-responsive {
+      max-height: 56vh;
+      overflow: auto;
+    }
+
+    footer {
+      margin-top: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <div class="container-fluid py-2 header-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="navbar-brand text-white fw-bold">NDI Registration</a>
+    </div>
+  </div>
+
+  <main class="container app-grid">
+
+    <!-- Sidebar: Register/Edit Citizen -->
+    <aside class="sidebar">
+      <div class="brand-bar mb-3">
+        <h5>Register / Edit Citizen</h5>
+      </div>
+
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <form id="citizenForm">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label">NDI ID</label>
+                <input type="number" class="form-control" id="NDI_ID" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">DoB (DD-MM-YYYY)</label>
+                <input type="text" class="form-control" id="DoB" placeholder="20-11-2000" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">First Name</label>
+                <input type="text" class="form-control" id="FirstName" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Last Name</label>
+                <input type="text" class="form-control" id="LastName" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" id="Email" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" class="form-control" id="Phone" placeholder="+9477...">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Nationality</label>
+                <input type="text" class="form-control" id="Nationality" value="Sri Lankan">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Blood Group</label>
+                <select class="form-select" id="Blood_Group">
+                  <option>Unknown</option>
+                  <option>A+</option>
+                  <option>A-</option>
+                  <option>B+</option>
+                  <option>B-</option>
+                  <option>AB+</option>
+                  <option>AB-</option>
+                  <option>O+</option>
+                  <option>O-</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Occupation (comma separated)</label>
+                <input type="text" class="form-control" id="Occupation" placeholder="Software Engineer, SCU">
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-primary" id="btnInsert" type="submit">Insert</button>
+              <button class="btn btn-warning" id="btnUpdateByFirst" type="button">Update by First Name</button>
+              <button class="btn btn-secondary" id="btnClear" type="button">Clear</button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-3">
+        <div class="card-header">Update NDI ID by Old NDI</div>
+        <div class="card-body">
+          <div class="input-group">
+            <input type="number" id="oldNdi" class="form-control" placeholder="Old NDI">
+            <input type="number" id="newNdi" class="form-control" placeholder="New NDI">
+            <button class="btn btn-outline-primary" id="btnUpdateNdi">Update</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main panel: Search & List -->
+    <section class="main-panel">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Search & List Citizens</h4>
+        <div>
+          <button class="btn btn-sm btn-outline-success" id="btnFetchAll">Show All</button>
+          <button class="btn btn-sm btn-outline-danger" id="btnClearTable">Clear Table</button>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+
+          <div class="search-cards compact-opts mb-3">
+            <div>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">By NDI</span>
+                <input type="number" id="searchNdi" class="form-control">
+                <button class="btn btn-outline-primary" id="btnSearchNdi">Go</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">First</span>
+                <input type="text" id="searchFirst" class="form-control">
+                <button class="btn btn-outline-primary" id="btnSearchFirst">Go</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">Last</span>
+                <input type="text" id="searchLast" class="form-control">
+                <button class="btn btn-outline-primary" id="btnSearchLast">Go</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">DoB</span>
+                <input type="text" id="searchDob" class="form-control" placeholder="DD-MM-YYYY">
+                <button class="btn btn-outline-primary" id="btnSearchDob">Go</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">Email</span>
+                <input type="text" id="searchEmail" class="form-control">
+                <button class="btn btn-outline-primary" id="btnSearchEmail">Go</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">Phone</span>
+                <input type="text" id="searchPhone" class="form-control">
+                <button class="btn btn-outline-primary" id="btnSearchPhone">Go</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">Occupation</span>
+                <input type="text" id="searchOcc" class="form-control">
+                <button class="btn btn-outline-primary" id="btnSearchOcc">Go</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th>NDI</th>
+                  <th>First</th>
+                  <th>Last</th>
+                  <th>DoB</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Occ</th>
+                  <th>Nat.</th>
+                  <th>Blood</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="citizenTableBody"></tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+      <footer class="text-center text-muted py-3">
+        <small>NDI Registration System &middot; Built with Bootstrap, jQuery, Ajax</small>
+      </footer>
+    </section>
+
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="app.js"></script>
+
+</body>
+
+</html>
